@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="green">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CHIP-8 — a skeuomorphic COSMAC VIP-era emulator console">
+  <title>CHIP-8 · COSMAC VIP Console</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ============================================================
+       MAIN CONSOLE CABINET
+       Mixed materials: walnut-wood sides, brushed aluminum front.
+       ============================================================ -->
+  <main class="console" aria-label="CHIP-8 emulator console">
+
+    <!-- Cabinet corner screws -->
+    <span class="screw screw-tl" aria-hidden="true"></span>
+    <span class="screw screw-tr" aria-hidden="true"></span>
+    <span class="screw screw-bl" aria-hidden="true"></span>
+    <span class="screw screw-br" aria-hidden="true"></span>
+
+    <!-- Vintage badge -->
+    <div class="badge" aria-hidden="true">
+      <span class="badge-mark">★</span>
+      <span class="badge-text">COSMAC&nbsp;VIP</span>
+    </div>
+
+    <!-- ==========================================================
+         TOP DECK: CRT SCREEN
+         .screen-bezel > .crt — emulator.js draws into #screen.
+         ========================================================== -->
+    <section class="screen-bezel" aria-label="Display">
+      <div class="crt">
+        <div class="crt-vignette" aria-hidden="true"></div>
+        <div class="crt-glare" aria-hidden="true"></div>
+        <canvas id="screen" width="640" height="320"></canvas>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         CENTER DECK: POWER / TRANSPORT / SPEED / THEME
+         ========================================================== -->
+    <section class="deck" aria-label="Console controls">
+
+      <!-- -------- POWER GROUP -------- -->
+      <div class="group group-power">
+        <h2 class="group-title">Power</h2>
+        <button id="btn-power" class="toggle switch-power" type="button" aria-pressed="true">
+          <span class="knob"></span>
+          <span class="switch-label">ON</span>
+        </button>
+        <div class="led-bar">
+          <span class="led-wrap"><span class="led" id="led-power"></span><span class="led-tag">PWR</span></span>
+          <span class="led-wrap"><span class="led" id="led-sound"></span><span class="led-tag">SND</span></span>
+        </div>
+      </div>
+
+      <!-- -------- TRANSPORT GROUP -------- -->
+      <div class="group group-transport">
+        <h2 class="group-title">Transport</h2>
+        <div class="btn-row">
+          <button id="btn-play" class="btn" type="button" title="Play / Pause (Space)">▶ Pause</button>
+          <button id="btn-step" class="btn" type="button" title="Step one instruction (N)">Step</button>
+          <button id="btn-reset" class="btn" type="button" title="Reset (R)">Reset</button>
+        </div>
+        <div class="btn-row">
+          <button id="btn-mute" class="btn" type="button" title="Mute / Unmute (M)">Mute</button>
+          <button id="btn-fullscreen" class="btn" type="button" title="Fullscreen (F)">Fullscreen</button>
+          <button id="btn-help" class="btn" type="button" title="Help (H)">Help</button>
+        </div>
+      </div>
+
+      <!-- -------- SPEED / CLOCK GROUP -------- -->
+      <div class="group group-speed">
+        <h2 class="group-title">Speed / Clock</h2>
+        <input type="range" id="speed-slider" min="100" max="1500" step="100" value="700"
+               aria-label="Emulation speed (instructions per frame)">
+        <span id="speed-label">700 Hz</span>
+        <p class="hint">CPU speed · lower = slower</p>
+      </div>
+
+      <!-- -------- DISPLAY / THEME GROUP -------- -->
+      <div class="group group-theme">
+        <h2 class="group-title">Display / Theme</h2>
+        <div class="theme-row">
+          <button id="theme-green" class="btn theme-btn is-active" type="button" aria-pressed="true">Green</button>
+          <button id="theme-amber" class="btn theme-btn" type="button" aria-pressed="false">Amber</button>
+          <button id="theme-white" class="btn theme-btn" type="button" aria-pressed="false">White</button>
+        </div>
+        <p class="hint">Phosphor colour</p>
+      </div>
+
+      <!-- -------- ROM LIBRARY GROUP -------- -->
+      <div class="group group-roms">
+        <h2 class="group-title">ROM Library</h2>
+        <input id="rom-search" type="search" placeholder="Filter ROMs..." aria-label="Filter ROMs">
+        <ul id="rom-list"></ul>
+        <button id="btn-upload" class="btn" type="button" title="Load a .ch8 file from disk">Upload ROM…</button>
+        <input type="file" id="file-rom" accept=".ch8" hidden>
+      </div>
+
+    </section>
+
+    <!-- ==========================================================
+         KEYPAD DECK: 16-key hex pad (CHIP-8 layout)
+         1 2 3 C
+         4 5 6 D
+         7 8 9 E
+         A 0 B F
+         ========================================================== -->
+    <section class="deck deck-keypad" aria-label="Hex keypad">
+      <h2 class="group-title">Keypad</h2>
+      <div id="keypad">
+        <button class="key" data-key="1" type="button">1</button>
+        <button class="key" data-key="2" type="button">2</button>
+        <button class="key" data-key="3" type="button">3</button>
+        <button class="key" data-key="C" type="button">C</button>
+        <button class="key" data-key="4" type="button">4</button>
+        <button class="key" data-key="5" type="button">5</button>
+        <button class="key" data-key="6" type="button">6</button>
+        <button class="key" data-key="D" type="button">D</button>
+        <button class="key" data-key="7" type="button">7</button>
+        <button class="key" data-key="8" type="button">8</button>
+        <button class="key" data-key="9" type="button">9</button>
+        <button class="key" data-key="E" type="button">E</button>
+        <button class="key" data-key="A" type="button">A</button>
+        <button class="key" data-key="0" type="button">0</button>
+        <button class="key" data-key="B" type="button">B</button>
+        <button class="key" data-key="F" type="button">F</button>
+      </div>
+      <p class="hint">Map: 1–4 = 1–4 · Q–R = 4–6 · A–F = 7–9 · Z–V = A–F</p>
+    </section>
+
+    <!-- ==========================================================
+         STATUS BAR + SPECS PLATE
+         ========================================================== -->
+    <footer class="status-bar">
+      <div class="status-readout">
+        <span class="readout-label">ROM</span>
+        <span id="status-rom">— none loaded —</span>
+      </div>
+      <div class="status-readout">
+        <span class="readout-label">FREQ</span>
+        <span id="status-freq">700 Hz</span>
+      </div>
+      <div class="specs-plate" aria-label="Specifications">
+        CHIP-8 / COSMAC VIP · 4KB RAM · 64×32 · 60Hz
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- ============================================================
+       HELP MODAL
+       ============================================================ -->
+  <div id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+    <div class="modal-panel">
+      <header class="modal-header">
+        <h2 id="help-title">CHIP-8 Console Manual</h2>
+        <button id="btn-close-help" class="btn modal-close" type="button" title="Close help (H / Esc)">✕</button>
+      </header>
+      <div class="modal-body">
+        <h3>Controls</h3>
+        <ul>
+          <li><b>Power</b> — master switch; starts / halts the emulator (LED shows state).</li>
+          <li><b>Pause / Resume</b> — freeze &amp; resume execution.</li>
+          <li><b>Step</b> — execute a single instruction while paused.</li>
+          <li><b>Reset</b> — reload current ROM, clear RAM and display.</li>
+          <li><b>Mute</b> — toggle the beeper.</li>
+          <li><b>Fullscreen</b> — expand the console to the viewport.</li>
+          <li><b>Upload ROM…</b> — load any <code>.ch8</code> file from disk.</li>
+        </ul>
+        <h3>Keyboard Map</h3>
+        <p>Map your keyboard to the hex pad:</p>
+        <table class="keymap">
+          <tr><th>Key</th><td>1</td><td>2</td><td>3</td><td>4</td><td>Q</td><td>W</td><td>E</td><td>R</td></tr>
+          <tr><th>Hex</th><td>1</td><td>2</td><td>3</td><td>C</td><td>4</td><td>5</td><td>6</td><td>D</td></tr>
+          <tr><th>Key</th><td>A</td><td>S</td><td>D</td><td>F</td><td>Z</td><td>X</td><td>C</td><td>V</td></tr>
+          <tr><th>Hex</th><td>7</td><td>8</td><td>9</td><td>E</td><td>A</td><td>0</td><td>B</td><td>F</td></tr>
+        </table>
+        <p class="hint">Shortcuts: <kbd>Space</kbd> pause · <kbd>N</kbd> step · <kbd>R</kbd> reset · <kbd>M</kbd> mute · <kbd>F</kbd> fullscreen · <kbd>H</kbd> help</p>
+        <h3>Timers &amp; Specs</h3>
+        <ul>
+          <li><b>Delay timer</b> — counts down at 60&thinsp;Hz; used by programs for timing.</li>
+          <li><b>Sound timer</b> — beeps while its value is non-zero (60&thinsp;Hz).</li>
+          <li><b>RAM</b> — 4&thinsp;KB (4096 bytes); programs load at <code>0x200</code>.</li>
+          <li><b>Display</b> — 64×32 monochrome, XOR-based sprite drawing.</li>
+          <li><b>Keypad</b> — 16-key hexadecimal input (<code>FX0A</code> waits for a press).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
