@@ -764,6 +764,20 @@ button {
   .specs-plate { margin-left: 0; }
 
   .btn-row .btn { min-width: 0; }
+
+  /* Mobile: bigger touch targets for all buttons */
+  .btn { min-height: 44px; padding: 10px 14px; font-size: 12px; }
+  .toggle { min-height: 44px; padding: 8px 14px; }
+  .toggle .knob { width: 40px; height: 24px; }
+  .theme-btn { min-height: 44px; padding: 10px 8px; }
+  #btn-upload { min-height: 48px; font-size: 13px; }
+  #rom-search { min-height: 44px; font-size: 13px; padding: 10px 12px; }
+
+  /* Drag-and-drop zone hint */
+  .drop-active .screen-bezel {
+    outline: 3px dashed var(--accent-glow);
+    outline-offset: -3px;
+  }
 }
 
 /* Very small screens: maximise touch targets, tighten gaps */
@@ -772,19 +786,54 @@ button {
 
   #keypad { gap: 7px; }
   .key {
-    min-width: 48px;
-    min-height: 48px;
+    min-width: 56px;
+    min-height: 56px;
     aspect-ratio: auto;
-    font-size: 18px;
+    font-size: 20px;
   }
 
   .btn-row { gap: 6px; }
-  .btn { padding: 10px 8px; font-size: 11px; }
+  .btn { padding: 12px 10px; font-size: 12px; }
   .theme-row { gap: 6px; }
 
-  #rom-list { max-height: 140px; }
+  #rom-list { max-height: 160px; }
   .status-bar { flex-direction: column; align-items: flex-start; }
   .specs-plate { font-size: 9px; letter-spacing: 0.08em; }
+
+  .group-title { font-size: 11px; }
+  .hint { font-size: 11px; }
+}
+
+/* --------------------------------------------------------------------------
+   16. DRAG-AND-DROP OVERLAY
+   -------------------------------------------------------------------------- */
+#drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 6, 8, 0.85);
+  backdrop-filter: blur(4px);
+}
+#drop-overlay.visible { display: flex; }
+#drop-overlay .drop-box {
+  padding: 32px 48px;
+  border: 3px dashed var(--accent-glow);
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.5);
+  color: var(--phosphor);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 10px var(--phosphor-glow);
+  text-align: center;
+}
+#drop-overlay .drop-box .drop-icon {
+  display: block;
+  font-size: 48px;
+  margin-bottom: 12px;
 }
 
 /* --------------------------------------------------------------------------

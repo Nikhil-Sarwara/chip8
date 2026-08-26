@@ -332,6 +332,7 @@ class EmulatorApp {
     this.el.closeHelp.addEventListener("click", () => this.el.helpModal.classList.remove("open"));
     this.el.helpModal.addEventListener("click", (e) => { if (e.target === this.el.helpModal) this.el.helpModal.classList.remove("open"); });
 
+    // File upload
     this.el.upload.addEventListener("click", () => this.el.file.click());
     this.el.file.addEventListener("change", async (e) => {
       const file = e.target.files[0];
@@ -341,6 +342,9 @@ class EmulatorApp {
       this.loadRom(new Uint8Array(buf), name);
       e.target.value = "";
     });
+
+    // Drag-and-drop ROM upload
+    this._setupDragDrop();
 
     this.el.speed.addEventListener("input", () => this.updateSpeedLabel());
     this.el.romSearch.addEventListener("input", () => this.filterRomList());
@@ -369,6 +373,33 @@ class EmulatorApp {
     this.el.keypad.addEventListener("pointerleave", () => {
       for (let k = 0; k < 16; k++) this.machine.keyUp(k);
       document.querySelectorAll(".key.pressed").forEach((b) => b.classList.remove("pressed"));
+    });
+  }
+
+  _setupDragDrop() {
+    const overlay = document.getElementById("drop-overlay");
+    if (!overlay) return;
+    let dragCounter = 0;
+    document.addEventListener("dragenter", (e) => {
+      e.preventDefault();
+      dragCounter++;
+      overlay.classList.add("visible");
+    });
+    document.addEventListener("dragleave", (e) => {
+      e.preventDefault();
+      dragCounter--;
+      if (dragCounter <= 0) { dragCounter = 0; overlay.classList.remove("visible"); }
+    });
+    document.addEventListener("dragover", (e) => e.preventDefault());
+    document.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      dragCounter = 0;
+      overlay.classList.remove("visible");
+      const file = e.dataTransfer.files[0];
+      if (!file) return;
+      const buf = await file.arrayBuffer();
+      const name = file.name.replace(/\.(ch8|bin|rom|c8|octo)$/i, "");
+      this.loadRom(new Uint8Array(buf), name);
     });
   }
 
@@ -448,7 +479,7 @@ class EmulatorApp {
 
   async loadRomList() {
     try {
-      const res = await fetch("/api/roms");
+      const res = await fetch("/roms.json");
       const roms = await res.json();
       this.allRoms = roms;
       this.renderRomList(roms);
@@ -466,7 +497,7 @@ class EmulatorApp {
       li.innerHTML = `<span class="rom-name">${escapeHtml(rom.name)}</span><span class="rom-size">${rom.size} B</span>`;
       li.addEventListener("click", async () => {
         try {
-          const res = await fetch("/api/rom/" + encodeURIComponent(rom.file));
+          const res = await fetch("/roms/" + encodeURIComponent(rom.file));
           const buf = await res.arrayBuffer();
           this.loadRom(new Uint8Array(buf), rom.name);
         } catch (err) {
