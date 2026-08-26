@@ -328,9 +328,9 @@ class EmulatorApp {
       if (document.fullscreenElement) document.exitFullscreen();
       else document.documentElement.requestFullscreen().catch(() => {});
     });
-    this.el.help.addEventListener("click", () => this.el.helpModal.classList.add("open"));
-    this.el.closeHelp.addEventListener("click", () => this.el.helpModal.classList.remove("open"));
-    this.el.helpModal.addEventListener("click", (e) => { if (e.target === this.el.helpModal) this.el.helpModal.classList.remove("open"); });
+    this.el.help.addEventListener("click", () => { this.el.helpModal.hidden = false; this.el.helpModal.classList.add("open"); });
+    this.el.closeHelp.addEventListener("click", () => { this.el.helpModal.classList.remove("open"); this.el.helpModal.hidden = true; });
+    this.el.helpModal.addEventListener("click", (e) => { if (e.target === this.el.helpModal) { this.el.helpModal.classList.remove("open"); this.el.helpModal.hidden = true; } });
 
     // File upload
     this.el.upload.addEventListener("click", () => this.el.file.click());
@@ -416,12 +416,12 @@ class EmulatorApp {
         case "Backspace":   e.preventDefault(); this.machine.reset(); this.render(); this.romName && (this.el.statusRom.textContent = this.romName); return;
         case "KeyM":        e.preventDefault(); this.muted = !this.muted; this.el.mute.classList.toggle("engaged", this.muted); if (this.muted) this.stopSound(); return;
         case "KeyG":        e.preventDefault(); if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); return;
-        case "KeyH":        e.preventDefault(); this.el.helpModal.classList.toggle("open"); return;
-        case "Escape":      e.preventDefault(); this.el.helpModal.classList.remove("open"); return;
+        case "KeyH":        e.preventDefault(); this.el.helpModal.hidden = false; this.el.helpModal.classList.toggle("open"); return;
+        case "Escape":      e.preventDefault(); this.el.helpModal.classList.remove("open"); this.el.helpModal.hidden = true; return;
       }
     }
     // Allow Escape to close help on keyup too
-    if (!down && e.code === "Escape") { this.el.helpModal.classList.remove("open"); return; }
+    if (!down && e.code === "Escape") { this.el.helpModal.classList.remove("open"); this.el.helpModal.hidden = true; return; }
 
     // --- Hex keypad mapping ---
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -444,6 +444,8 @@ class EmulatorApp {
   togglePower() {
     this.powered = !this.powered;
     this.el.ledPower.classList.toggle("on", this.powered);
+    this.el.power.setAttribute("aria-pressed", String(this.powered));
+    this.el.power.querySelector(".switch-label").textContent = this.powered ? "ON" : "OFF";
     if (!this.powered) {
       this.running = false;
       this.stopSound();
