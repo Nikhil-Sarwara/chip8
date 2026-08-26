@@ -85,9 +85,9 @@
       <div class="group group-theme">
         <h2 class="group-title">Display / Theme</h2>
         <div class="theme-row">
-          <button id="theme-green" class="btn theme-btn is-active" type="button" aria-pressed="true">Green</button>
-          <button id="theme-amber" class="btn theme-btn" type="button" aria-pressed="false">Amber</button>
-          <button id="theme-white" class="btn theme-btn" type="button" aria-pressed="false">White</button>
+          <button id="theme-green" class="btn theme-btn is-active" type="button" aria-pressed="true" data-theme-btn="green">Green</button>
+          <button id="theme-amber" class="btn theme-btn" type="button" aria-pressed="false" data-theme-btn="amber">Amber</button>
+          <button id="theme-white" class="btn theme-btn" type="button" aria-pressed="false" data-theme-btn="white">White</button>
         </div>
         <p class="hint">Phosphor colour</p>
       </div>
@@ -97,8 +97,8 @@
         <h2 class="group-title">ROM Library</h2>
         <input id="rom-search" type="search" placeholder="Filter ROMs..." aria-label="Filter ROMs">
         <ul id="rom-list"></ul>
-        <button id="btn-upload" class="btn" type="button" title="Load a .ch8 file from disk">Upload ROM…</button>
-        <input type="file" id="file-rom" accept=".ch8" hidden>
+        <button id="btn-upload" class="btn" type="button" title="Load a .ch8, .bin, or .rom file from disk">Upload ROM…</button>
+        <input type="file" id="file-rom" accept=".ch8,.bin,.rom,.c8,.octo" hidden>
       </div>
 
     </section>

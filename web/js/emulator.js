@@ -67,8 +67,20 @@ class Chip8 {
     const rom = this.ram.slice(PROGRAM_START);
     let end = rom.length;
     while (end > 0 && rom[end - 1] === 0) end--;
-    const quirks = Object.assign({}, this.quirks);
-    this.constructor.call(this, quirks);
+    this.v = new Uint8Array(16);
+    this.i = 0;
+    this.pc = PROGRAM_START;
+    this.stack = [];
+    this.delayTimer = 0;
+    this.soundTimer = 0;
+    this.display = new Uint8Array(DISPLAY_W * DISPLAY_H);
+    this.keys = new Array(16).fill(false);
+    this.waitingKey = null;
+    this.steps = 0;
+    this.lastOpcode = 0;
+    this._cycleRemainder = 0;
+    this.ram.fill(0);
+    this.ram.set(FONTSET, FONT_START);
     if (end > 0) this.ram.set(rom.subarray(0, end), PROGRAM_START);
   }
 
@@ -373,7 +385,7 @@ class EmulatorApp {
   setTheme(name) {
     document.documentElement.setAttribute("data-theme", name);
     document.querySelectorAll("[data-theme-btn]").forEach((b) =>
-      b.classList.toggle("active", b.dataset.themeBtn === name));
+      b.classList.toggle("is-active", b.dataset.themeBtn === name));
     this.pixelOn = this.readPhosphor();
   }
 
