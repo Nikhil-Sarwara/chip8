@@ -337,7 +337,8 @@ class EmulatorApp {
       const file = e.target.files[0];
       if (!file) return;
       const buf = await file.arrayBuffer();
-      this.loadRom(new Uint8Array(buf), file.name.replace(/\.ch8$/i, ""));
+      const name = file.name.replace(/\.(ch8|bin|rom|c8|octo)$/i, "");
+      this.loadRom(new Uint8Array(buf), name);
       e.target.value = "";
     });
 
@@ -372,6 +373,26 @@ class EmulatorApp {
   }
 
   onKey(e, down) {
+    // Don't intercept when typing in input fields
+    const tag = e.target.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || e.target.isContentEditable) return;
+
+    // --- Keyboard shortcuts (non-conflicting keys only) ---
+    if (down && !e.repeat) {
+      switch (e.code) {
+        case "Space":       e.preventDefault(); this.togglePlay(); return;
+        case "KeyN":        e.preventDefault(); this.running = false; this.updatePlayBtn(); this.machine.step(); this.render(); return;
+        case "Backspace":   e.preventDefault(); this.machine.reset(); this.render(); this.romName && (this.el.statusRom.textContent = this.romName); return;
+        case "KeyM":        e.preventDefault(); this.muted = !this.muted; this.el.mute.classList.toggle("engaged", this.muted); if (this.muted) this.stopSound(); return;
+        case "KeyG":        e.preventDefault(); if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); return;
+        case "KeyH":        e.preventDefault(); this.el.helpModal.classList.toggle("open"); return;
+        case "Escape":      e.preventDefault(); this.el.helpModal.classList.remove("open"); return;
+      }
+    }
+    // Allow Escape to close help on keyup too
+    if (!down && e.code === "Escape") { this.el.helpModal.classList.remove("open"); return; }
+
+    // --- Hex keypad mapping ---
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     const hex = KEYMAP[key];
     if (hex === undefined) return;
